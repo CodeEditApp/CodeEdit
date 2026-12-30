@@ -4,11 +4,13 @@ on:
   workflow_call:
 jobs:
   test:
-    name: Testing CodeEdit
+    name: Testing C3.CodeEdit
     runs-on: [self-hosted, macOS]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
+      - name: Validate fork branding
+        run: python3 .github/scripts/test_branding.py
       - name: Check Version Number exists
         run: exec ./.github/scripts/test_version_number.sh
       - name: Testing App

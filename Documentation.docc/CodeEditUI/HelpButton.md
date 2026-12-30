@@ -1,4 +1,4 @@
-# ``CodeEdit/HelpButton``
+# ``C3.CodeEdit/HelpButton``
 
 ## Usage
 

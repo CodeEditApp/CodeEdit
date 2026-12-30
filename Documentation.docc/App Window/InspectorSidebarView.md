@@ -1,4 +1,4 @@
-# ``CodeEdit/InspectorAreaView``
+# ``C3.CodeEdit/InspectorAreaView``
 
 ## Topics
 

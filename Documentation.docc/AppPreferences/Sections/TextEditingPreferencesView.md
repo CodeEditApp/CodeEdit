@@ -1,4 +1,4 @@
-# ``CodeEdit/TextEditingSettingsView``
+# ``C3.CodeEdit/TextEditingSettingsView``
 
 ## Topics
 

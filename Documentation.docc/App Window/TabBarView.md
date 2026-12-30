@@ -1,4 +1,4 @@
-# ``CodeEdit/TabBarView``
+# ``C3.CodeEdit/TabBarView``
 
 ## Topics
 

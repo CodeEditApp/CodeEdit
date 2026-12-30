@@ -843,8 +843,8 @@
     }
   ],
   "contributorsPerLine": 7,
-  "projectName": "CodeEdit",
-  "projectOwner": "CodeEditApp",
+  "projectName": "C3.CodeEdit",
+  "projectOwner": "c0d3d-net",
   "repoType": "github",
   "repoHost": "https://github.com",
   "skipCi": true,

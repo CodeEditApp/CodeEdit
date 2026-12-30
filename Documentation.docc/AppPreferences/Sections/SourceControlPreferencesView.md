@@ -1,4 +1,4 @@
-# ``CodeEdit/SourceControlSettingsView``
+# ``C3.CodeEdit/SourceControlSettingsView``
 
 ## Topics
 

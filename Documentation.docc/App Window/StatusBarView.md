@@ -1,4 +1,4 @@
-# ``CodeEdit/StatusBarView``
+# ``C3.CodeEdit/StatusBarView``
 
 ## Topics
 

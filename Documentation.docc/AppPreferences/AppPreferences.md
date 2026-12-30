@@ -1,4 +1,4 @@
-# ``CodeEdit/Settings``
+# ``C3.CodeEdit/Settings``
 
 ## Topics
 

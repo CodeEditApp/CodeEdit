@@ -1,4 +1,4 @@
-# ``CodeEdit/ThemeSettingsView``
+# ``C3.CodeEdit/ThemeSettingsView``
 
 ## Topics
 

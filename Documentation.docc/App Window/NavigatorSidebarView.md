@@ -1,4 +1,4 @@
-# ``CodeEdit/NavigatorSidebarView``
+# ``C3.CodeEdit/NavigatorSidebarView``
 
 ## Topics
 

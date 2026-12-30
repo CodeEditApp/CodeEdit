@@ -1,8 +1,56 @@
 <p align="center">
-  <img src="https://github.com/CodeEditApp/CodeEdit/blob/main/.github/CodeEdit-Icon-128@2x.png?raw=true" height="128">
-  <h1 align="center">CodeEdit for macOS</h1>
+  <img src=".github/C3.CodeEdit-Icon.png" alt="C3.CodeEdit icon" height="128">
+  <h1 align="center">C3.CodeEdit for macOS</h1>
 </p>
 
+## About this fork
+
+**C3.CodeEdit** is an independent fork of [CodeEdit](https://github.com/CodeEditApp/CodeEdit), maintained by **C0D3D**.
+
+- **Fork repository:** [c0d3d-net/C3.CodeEdit](https://github.com/c0d3d-net/C3.CodeEdit)
+- **Original project / upstream:** [CodeEditApp/CodeEdit](https://github.com/CodeEditApp/CodeEdit)
+- **Status:** Application and project rebranding. Feature modifications, mods, fixes, and add-ons will follow later.
+- **Contributions to this fork:** Submit pull requests to [C3.CodeEdit](https://github.com/c0d3d-net/C3.CodeEdit/pulls), not to upstream, unless your contribution is intended for the original project.
+
+The app and Xcode project are named **C3.CodeEdit**, with Swift module `C3CodeEdit` and bundle identifier `net.c0d3d.C3CodeEdit`.
+Settings and editor state use `~/Library/Application Support/C3.CodeEdit`; this fork does not migrate or overwrite upstream CodeEdit data.
+Workspace settings use `.c3codeedit/`, and account credentials use a fork-specific Keychain service.
+Its URL scheme is `c3codeedit://`, and its Finder integration uses a separate shared application group.
+The supplied C3 icon is used for every build configuration and is included in `ProductIcons/` as PNG and ICNS artwork.
+
+The [MIT license](LICENSE.md) includes C0D3D's fork copyright alongside the original CodeEdit notice.
+The About window distinguishes C0D3D's fork maintenance from the original contributors.
+
+### Building C3.CodeEdit
+
+Open `C3.CodeEdit.xcodeproj` in a compatible Xcode version and select the **C3.CodeEdit** scheme.
+The app deployment target is macOS 14.0; Xcode resolves the existing Swift package dependencies.
+Review and enable the existing SwiftLint build-tool plug-in in Xcode when prompted before building from the command line.
+For an unsigned local build, run `xcodebuild -project C3.CodeEdit.xcodeproj -scheme C3.CodeEdit -configuration Debug CODE_SIGNING_ALLOWED=NO build`.
+Run the configured test plan with `xcodebuild -project C3.CodeEdit.xcodeproj -scheme C3.CodeEdit test`.
+Use `python3 .github/scripts/test_branding.py` to validate project identity and icon mappings, and `swiftlint lint` for Swift style checks.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for fork-specific contribution guidance.
+
+### Dependency platform overrides
+
+GRDB 6.29.3 and ZIPFoundation 0.9.20 are included as local packages in `Vendor/` with a **watchOS 9.0** minimum instead of watchOS 4.0.
+Their runtime sources, resources, licenses, and other platform minimums are unchanged; upstream test targets and fixtures are omitted.
+`Vendor/dependencies.json` records the upstream revisions and local manifest changes.
+The Xcode project references these repository-owned packages directly, so package resolution cannot overwrite the override.
+C3.CodeEdit remains a macOS application with a macOS 14.0 deployment target.
+
+### Updates and releases
+
+Automatic and manual app-update checks are disabled until C0D3D configures an independent signed update feed.
+The inherited upstream feed and public update-signing key are not used.
+Signed publishing is gated by the repository variable `C3_RELEASES_ENABLED=true` and requires fork-owned Apple signing/provisioning credentials and a Sparkle key.
+Re-enabling app updates also requires configuring the fork's feed and public key and updating `SoftwareUpdater.isAvailable`; enabling the publishing workflow alone does not enable app updates.
+Upstream release links below are references, not C3.CodeEdit downloads.
+
+> [!NOTE]
+> C3.CodeEdit is not an official CodeEdit release. The documentation, badges, community links, release links, and acknowledgements below refer to the **upstream CodeEdit project** and are retained for reference and attribution.
+
+## Upstream CodeEdit
 
 <p align="center">
   <a aria-label="Follow CodeEdit on X" href="https://x.com/CodeEditApp" target="_blank">
@@ -22,7 +70,7 @@ CodeEdit is a code editor built by the community, for the community, written ent
 
 [![GitHub release](https://img.shields.io/github/v/release/CodeEditApp/CodeEdit?color=orange&label=latest%20release&sort=semver&style=flat-square)](https://github.com/CodeEditApp/CodeEdit/releases/latest)
 [![All Contributors](https://img.shields.io/badge/all_contributors-32-orange.svg?style=flat-square)](#contributors-)
-[![GitHub Workflow Status (with branch)](https://img.shields.io/github/actions/workflow/status/CodeEditApp/CodeEdit/CI-pre-release.yml?style=flat-square)](https://github.com/CodeEditApp/CodeEdit/actions/workflows/CI-pre-release.yml)
+[![GitHub Workflow Status (with branch)](https://img.shields.io/github/actions/workflow/status/CodeEditApp/C3.CodeEdit/CI-pre-release.yml?style=flat-square)](https://github.com/CodeEditApp/CodeEdit/actions/workflows/CI-pre-release.yml)
 [![GitHub Repo stars](https://img.shields.io/github/stars/CodeEditApp/CodeEdit?style=flat-square)](https://github.com/CodeEditApp/CodeEdit/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/CodeEditApp/CodeEdit?style=flat-square)](https://github.com/CodeEditApp/CodeEdit/forks)
 [![Discord Badge](https://img.shields.io/discord/951544472238444645?color=5865F2&label=Discord&logo=discord&logoColor=white&style=flat-square)](https://discord.gg/vChUXVf9Em)

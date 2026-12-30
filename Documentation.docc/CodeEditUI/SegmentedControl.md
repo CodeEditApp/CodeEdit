@@ -1,4 +1,4 @@
-# ``CodeEdit/SegmentedControl``
+# ``C3.CodeEdit/SegmentedControl``
 
 ## Usage
 

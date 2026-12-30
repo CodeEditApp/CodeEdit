@@ -1,4 +1,4 @@
-# ``CodeEdit/TerminalSettingsView``
+# ``C3.CodeEdit/TerminalSettingsView``
 
 ## Topics
 

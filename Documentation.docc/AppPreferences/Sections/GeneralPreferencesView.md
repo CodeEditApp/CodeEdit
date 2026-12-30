@@ -1,4 +1,4 @@
-# ``CodeEdit/GeneralSettingsView``
+# ``C3.CodeEdit/GeneralSettingsView``
 
 ## Topics
 

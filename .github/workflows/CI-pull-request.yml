@@ -10,7 +10,7 @@ jobs:
     uses: ./.github/workflows/lint.yml
     secrets: inherit
   test:
-    name: Testing CodeEdit
+    name: Testing C3.CodeEdit
     needs: swiftlint
     uses: ./.github/workflows/tests.yml
     secrets: inherit
