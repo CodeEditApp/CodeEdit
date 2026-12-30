@@ -1,12 +1,13 @@
 #!/bin/bash
 
-ARCH=""
-
-if [ $# -eq 0 ]; then
-    ARCH="x86_64"
-elif [ $1 = "arm" ]; then
-    ARCH="arm64"
-fi
+case "${1:-$(uname -m)}" in
+    arm|arm64) ARCH="arm64" ;;
+    x86_64) ARCH="x86_64" ;;
+    *)
+        printf '%s\n' "Unsupported test architecture: $1" >&2
+        exit 2
+        ;;
+esac
 
 echo "Building with Xcode: $(xcodebuild -version)"
 echo "Building with arch: ${ARCH}"
@@ -20,6 +21,8 @@ export LC_CTYPE=en_US.UTF-8
 # - is-ci: include test results in output
 
 set -o pipefail && arch -"${ARCH}" xcodebuild \
+           -project C3.CodeEdit.xcodeproj \
            -scheme C3.CodeEdit \
-           -destination "platform=OS X,arch=${ARCH}" \
+           -destination "platform=macOS,arch=${ARCH}" \
+           CODE_SIGNING_ALLOWED="${CODE_SIGNING_ALLOWED:-YES}" \
            clean test | xcbeautify --renderer github-actions -q --is-ci

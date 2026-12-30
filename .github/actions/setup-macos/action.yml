@@ -1,0 +1,34 @@
+name: Set up macOS CI tools
+description: Install missing command-line tools on GitHub-hosted macOS runners.
+
+inputs:
+  release-tools:
+    description: Install create-dmg for signed release packaging.
+    required: false
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install missing tools
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        INSTALL_RELEASE_TOOLS: ${{ inputs.release-tools }}
+      run: |
+        tools=(swiftlint xcbeautify)
+        if [[ "$INSTALL_RELEASE_TOOLS" == "true" ]]; then
+          tools+=(create-dmg)
+        fi
+        for tool in "${tools[@]}"; do
+          if ! command -v "$tool" >/dev/null 2>&1; then
+            brew install "$tool"
+          fi
+        done
+    - name: Report toolchain versions
+      shell: bash
+      run: |
+        xcodebuild -version
+        swift --version
+        swiftlint version
+        xcbeautify --version

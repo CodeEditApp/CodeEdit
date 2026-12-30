@@ -4,7 +4,7 @@ on:
 jobs:
   upadate-build-number:
     name: Update Build Number
-    runs-on: [self-hosted, macOS]
+    runs-on: macos-26
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
