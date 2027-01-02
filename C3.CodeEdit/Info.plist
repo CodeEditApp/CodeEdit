@@ -1288,5 +1288,7 @@
 	<true/>
 	<key>SUEnableJavaScript</key>
 	<true/>
+	<key>SUPublicEDKey</key>
+	<string>duy7vccQzeXx16ACru4T2SoaJ6IuwOlVoP8o5jvj/AQ=</string>
 </dict>
 </plist>

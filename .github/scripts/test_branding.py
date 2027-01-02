@@ -98,14 +98,14 @@ class BrandingTests(unittest.TestCase):
         self.assertEqual(info["CFBundleURLTypes"][0]["CFBundleURLSchemes"], ["c3codeedit"])
         self.assertFalse(info["SUEnableAutomaticChecks"])
         self.assertNotIn("SUFeedURL", info)
-        self.assertNotIn("SUPublicEDKey", info)
+        self.assertTrue(info.get("SUPublicEDKey", "").strip())
         for path in (APP / "C3.CodeEdit.entitlements",
                      ROOT / "OpenWithC3CodeEdit/OpenWithC3CodeEdit.entitlements"):
             with path.open("rb") as source:
                 self.assertIn(IDENTIFIER + ".shared", plistlib.load(source)["com.apple.security.application-groups"])
         updater = (APP / "Features/Settings/SoftwareUpdater.swift").read_text()
-        self.assertIn("static let isAvailable = false", updater)
-        self.assertIn("guard Self.isAvailable else { return }", updater)
+        self.assertIn("static let isAvailable = true", updater)
+        self.assertIn("c0d3d-net/C3.CodeEdit", updater)
         self.assertNotIn("CodeEditApp/CodeEdit", updater)
         settings = (APP / "Features/Settings/Models/Settings.swift").read_text()
         self.assertIn("Library/Application Support/C3.CodeEdit", settings)

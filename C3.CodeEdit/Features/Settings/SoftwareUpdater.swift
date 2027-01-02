@@ -12,7 +12,7 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
     static let shared = SoftwareUpdater()
 
     /// Fork releases require an independent update feed and signing configuration.
-    static let isAvailable = false
+    static let isAvailable = true
 
     private var updaterController: SPUStandardUpdaterController?
     private var updater: SPUUpdater?
@@ -103,11 +103,10 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
     }
 
     func allowedChannels(for updater: SPUUpdater) -> Set<String> {
-        // TODO: Uncomment when production build is released. 
-        // if includePrereleaseVersions {
-        return ["dev"]
-        // }
-        // return []
+        if includePrereleaseVersions {
+            return ["dev"]
+        }
+        return []
     }
 
     func checkForUpdates() {
