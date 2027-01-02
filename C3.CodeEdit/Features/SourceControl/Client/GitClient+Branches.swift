@@ -47,7 +47,8 @@ extension GitClient {
     func getCurrentBranch() async throws -> GitBranch? {
         let branchName = try await run("branch --show-current").trimmingCharacters(in: .whitespacesAndNewlines)
         let output = try await run(
-            "for-each-ref --format=\"%(refname)|%(upstream:short) %(upstream:track)\" refs/heads/\(branchName)"
+            "for-each-ref --format=\"%(refname)|%(upstream:short) %(upstream:track)\" "
+            + "refs/heads/\(branchName)".shellEscaped()
         )
             .trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -75,14 +76,14 @@ extension GitClient {
             return
         }
 
-        _ = try await run("branch -d \(branch.name)")
+        _ = try await run("branch -d \(branch.name.shellEscaped())")
     }
 
     /// Rename branch
     /// - Parameter from: Name of the branch to rename
     /// - Parameter to: New name for branch
     func renameBranch(oldName: String, newName: String) async throws {
-        _ = try await run("branch -m \(oldName) \(newName)")
+        _ = try await run("branch -m \(oldName.shellEscaped()) \(newName.shellEscaped())")
     }
 
     /// Checkout branch
@@ -96,9 +97,9 @@ extension GitClient {
             let sourceBranch = branch.isRemote
                 ? branch.longName.replacingOccurrences(of: "refs/remotes/", with: "")
                 : branch.name
-            command += "-b \(targetName) \(sourceBranch)"
+            command += "-b \(targetName.shellEscaped()) \(sourceBranch.shellEscaped())"
         } else {
-            command += targetName
+            command += targetName.shellEscaped()
         }
 
         do {

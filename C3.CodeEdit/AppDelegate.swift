@@ -13,7 +13,7 @@ import OSLog
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "", category: "AppDelegate")
-    private let updater = SoftwareUpdater()
+    private let updater = SoftwareUpdater.shared
 
     @Environment(\.openWindow)
     var openWindow
@@ -103,7 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
             let file = URL(fileURLWithPath: url.path).path.split(separator: ":")
-            let filePath = URL(fileURLWithPath: String(file[0]))
+            guard let rawPath = file.first, !rawPath.isEmpty else { continue }
+            let filePath = URL(fileURLWithPath: String(rawPath))
             let line = file.count > 1 ? Int(file[1]) ?? 0 : 0
             let column = file.count > 2 ? Int(file[2]) ?? 1 : 1
 
@@ -253,6 +254,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, ObservableObject {
         if didCloseAll {
             terminateTasks()
             terminateLanguageServers()
+        } else {
+            NSApplication.shared.reply(toApplicationShouldTerminate: false)
         }
     }
 

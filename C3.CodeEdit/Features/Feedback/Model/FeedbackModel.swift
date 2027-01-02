@@ -13,9 +13,6 @@ public class FeedbackModel: ObservableObject {
 
     private let keychain = C3CodeEditKeychain()
 
-    @Environment(\.openURL)
-    var openIssueURL
-
     @Published var isSubmitted: Bool = false
     @Published var failedToSubmit: Bool = false
     @Published var feedbackTitle: String = ""
@@ -139,9 +136,14 @@ public class FeedbackModel: ObservableObject {
         actuallyHappened: String?
     ) {
         let gitAccounts = Settings[\.accounts].sourceControlAccounts.gitAccounts
-        let firstGitAccount = gitAccounts.first
+        guard let account = gitAccounts.first(where: { $0.provider == .github }) ?? gitAccounts.first else {
+            DispatchQueue.main.async {
+                self.failedToSubmit = true
+            }
+            return
+        }
 
-        let config = GitHubTokenConfiguration(keychain.get(firstGitAccount!.name))
+        let config = GitHubTokenConfiguration(keychain.get(account.name))
         GitHubAccount(config).postIssue(
             owner: "c0d3d-net",
             repository: "C3.CodeEdit",
@@ -155,16 +157,19 @@ public class FeedbackModel: ObservableObject {
             assignee: "",
             labels: [getFeedbackTypeLabel(), getIssueLabel()]
         ) { response in
-            switch response {
-            case .success(let issue):
-                if Settings[\.sourceControl].general.openFeedbackInBrowser {
-                    self.openIssueURL(issue.htmlURL ?? URL(string: "https://github.com/c0d3d-net/C3.CodeEdit/issues")!)
+            DispatchQueue.main.async {
+                switch response {
+                case .success(let issue):
+                    if Settings[\.sourceControl].general.openFeedbackInBrowser,
+                       let url = issue.htmlURL ?? URL(string: "https://github.com/c0d3d-net/C3.CodeEdit/issues") {
+                        NSWorkspace.shared.open(url)
+                    }
+                    self.isSubmitted.toggle()
+                    print(issue)
+                case .failure(let error):
+                    self.failedToSubmit.toggle()
+                    print(error)
                 }
-                self.isSubmitted.toggle()
-                print(issue)
-            case .failure(let error):
-                self.failedToSubmit.toggle()
-                print(error)
             }
         }
     }

@@ -50,7 +50,7 @@ final class Settings: ObservableObject {
     /// `~/Library/Application Support/C3.CodeEdit/settings.json`
     private func loadSettings() -> SettingsData {
         if !filemanager.fileExists(atPath: settingsURL.path) {
-            try? filemanager.createDirectory(at: baseURL, withIntermediateDirectories: false)
+            try? filemanager.createDirectory(at: baseURL, withIntermediateDirectories: true)
             return .init()
         }
 

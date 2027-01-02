@@ -96,7 +96,7 @@ extension CEWorkspaceFileManager {
         // If changes were stashed, refresh stashed entries
         if gitStashChange != nil {
             Task {
-                try await self.sourceControlManager?.refreshStashEntries()
+                try? await self.sourceControlManager?.refreshStashEntries()
             }
         }
 
@@ -117,14 +117,14 @@ extension CEWorkspaceFileManager {
         // If git config changed, refresh remotes
         if gitConfigChange != nil {
             Task {
-                try await self.sourceControlManager?.refreshRemotes()
+                try? await self.sourceControlManager?.refreshRemotes()
             }
         }
 
         // If .git folder was added or removed, check if repository is valid
         if gitFolderChange != nil {
             Task {
-                try await self.sourceControlManager?.validate()
+                try? await self.sourceControlManager?.validate()
             }
         }
     }

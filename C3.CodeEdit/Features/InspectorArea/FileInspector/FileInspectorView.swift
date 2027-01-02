@@ -92,9 +92,10 @@ struct FileInspectorView: View {
                         let destinationURL = file.url
                             .deletingLastPathComponent()
                             .appending(path: fileName)
-                        DispatchQueue.main.async { [weak workspace] in
+                        let fileManager = workspace.workspaceFileManager
+                        DispatchQueue.main.async {
                             do {
-                                if let newItem = try workspace?.workspaceFileManager?.move(
+                                if let newItem = try fileManager?.move(
                                     file: file,
                                     to: destinationURL
                                 ),
@@ -141,9 +142,10 @@ struct FileInspectorView: View {
                         }
                         // This is ugly but if the tab is opened at the same time as closing the others, it doesn't open
                         // And if the files are re-built at the same time as the tab is opened, it causes a memory error
-                        DispatchQueue.main.async { [weak workspace] in
+                        let fileManager = workspace.workspaceFileManager
+                        DispatchQueue.main.async {
                             do {
-                                guard let newItem = try workspace?.workspaceFileManager?.move(file: file, to: newURL),
+                                guard let newItem = try fileManager?.move(file: file, to: newURL),
                                       !newItem.isFolder else {
                                     return
                                 }

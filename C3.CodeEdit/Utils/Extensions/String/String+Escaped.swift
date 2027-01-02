@@ -8,6 +8,11 @@
 import Foundation
 
 extension String {
+    /// Safely wraps a string in POSIX single quotes for shell execution.
+    func shellEscaped() -> String {
+        "'\(replacingOccurrences(of: "'", with: "'\\''"))'"
+    }
+
     /// Escapes the string so it's an always-valid directory
     func escapedDirectory() -> String {
         "\"\(self.escapedQuotes())\""

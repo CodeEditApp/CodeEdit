@@ -29,7 +29,7 @@ struct GeneralSettingsView: View {
             return
         }
 
-        self.openInCodeEdit = defaults.bool(forKey: "enableOpenInCE")
+        self._openInCodeEdit = State(initialValue: defaults.bool(forKey: "enableOpenInCE"))
     }
 
     var body: some View {
@@ -328,22 +328,18 @@ private extension GeneralSettingsView {
     }
 
     func fallbackShellInstallation(commandPath: String, destinationPath: String) {
-        let cmd = [
-            "osascript",
-            "-e",
-            "\"do shell script \\\"mkdir -p /usr/local/bin && ln -sf \'\(commandPath)\' \'\(destinationPath)\'\\\"\"",
-            "with administrator privileges"
-        ]
-
-        let cmdStr = cmd.joined(separator: " ")
+        let escapedCommand = commandPath.replacingOccurrences(of: "'", with: "'\\''")
+        let escapedDestination = destinationPath.replacingOccurrences(of: "'", with: "'\\''")
+        let shellScript = "mkdir -p /usr/local/bin && ln -sf '\(escapedCommand)' '\(escapedDestination)'"
+        let appleScript = "do shell script \"\(shellScript)\" with administrator privileges"
 
         let task = Process()
         let pipe = Pipe()
 
         task.standardOutput = pipe
         task.standardError = pipe
-        task.arguments = ["-c", cmdStr]
-        task.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        task.arguments = ["-e", appleScript]
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
         task.standardInput = nil
 
         do {

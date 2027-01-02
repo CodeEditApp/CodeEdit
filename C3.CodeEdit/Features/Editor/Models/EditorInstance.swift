@@ -19,7 +19,12 @@ class EditorInstance: ObservableObject, Hashable {
 
     /// A publisher for the user's current location in a file.
     @Published var cursorPositions: [CursorPosition]
-    @Published var scrollPosition: CGPoint?
+    var scrollPosition: CGPoint? {
+        didSet {
+            scrollPositionSubject.send(scrollPosition)
+        }
+    }
+    private let scrollPositionSubject: CurrentValueSubject<CGPoint?, Never>
 
     @Published var findText: String?
     var findTextSubject: PassthroughSubject<String?, Never>
@@ -46,13 +51,15 @@ class EditorInstance: ObservableObject, Hashable {
         self.cursorPositions = (
             cursorPositions ?? editorState?.editorCursorPositions ?? [CursorPosition(line: 1, column: 1)]
         )
-        self.scrollPosition = editorState?.scrollPosition
+        let initialScrollPosition = editorState?.scrollPosition
+        self.scrollPositionSubject = CurrentValueSubject(initialScrollPosition)
+        self.scrollPosition = initialScrollPosition
 
         // Setup listeners
 
         Publishers.CombineLatest(
             $cursorPositions.removeDuplicates(),
-            $scrollPosition
+            scrollPositionSubject
                 .debounce(for: .seconds(0.1), scheduler: RunLoop.main) // This can trigger *very* often
                 .removeDuplicates()
         )
@@ -135,6 +142,10 @@ class EditorInstance: ObservableObject, Hashable {
         func controllerDidAppear(controller: TextViewController) {
             if controller.isEditable && controller.isSelectable {
                 controller.view.window?.makeFirstResponder(controller.textView)
+            }
+            DispatchQueue.main.async { [weak controller] in
+                guard let contentView = controller?.scrollView?.contentView else { return }
+                NotificationCenter.default.post(name: NSView.frameDidChangeNotification, object: contentView)
             }
         }
 

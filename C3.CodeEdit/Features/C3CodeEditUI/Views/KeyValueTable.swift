@@ -37,8 +37,8 @@ private struct NewListTableItemView<HeaderView: View>: View {
         headerView: HeaderView? = nil,
         completion: @escaping (String, String) -> Void
     ) {
-        self.key = key ?? ""
-        self.value = value ?? ""
+        self._key = State(initialValue: key ?? "")
+        self._value = State(initialValue: value ?? "")
         self.keyColumnName = keyColumnName
         self.valueColumnName = valueColumnName
         self.newItemInstruction = newItemInstruction
@@ -209,7 +209,7 @@ struct KeyValueTable<Header: View, ActionBarView: View>: View {
     }
 
     private func updateTableItems(_ newValue: [String: String]) {
-        tableItems = items
+        tableItems = newValue
             .sorted { $0.key < $1.key }
             .map { KeyValueItem(key: $0.key, value: $0.value) }
     }

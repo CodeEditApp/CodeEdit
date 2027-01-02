@@ -9,9 +9,12 @@ import Foundation
 import Sparkle
 
 class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
+    static let shared = SoftwareUpdater()
+
     /// Fork releases require an independent update feed and signing configuration.
     static let isAvailable = false
 
+    private var updaterController: SPUStandardUpdaterController?
     private var updater: SPUUpdater?
     private var automaticallyChecksForUpdatesObservation: NSKeyValueObservation?
     private var lastUpdateCheckDateObservation: NSKeyValueObservation?
@@ -36,19 +39,25 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
     private var feedURLTask: Task<(), Never>?
 
     private func setFeedURL() async {
-        let url = URL(string: "https://api.github.com/repos/c0d3d-net/C3.CodeEdit/releases/latest")!
+        guard let url = URL(string: "https://api.github.com/repos/c0d3d-net/C3.CodeEdit/releases/latest") else {
+            await MainActor.run {
+                self.updater?.setFeedURL(nil)
+            }
+            return
+        }
         let request = URLRequest(url: url)
         guard let data = try? await URLSession.shared.data(for: request),
-              let result = try? JSONDecoder().decode(GHAPIResult.self, from: data.0) else {
+              let result = try? JSONDecoder().decode(GHAPIResult.self, from: data.0),
+              let nextURL = URL(
+                string: "https://github.com/c0d3d-net/C3.CodeEdit/releases/download/\(result.tagName)/appcast.xml"
+              ) else {
             await MainActor.run {
                 self.updater?.setFeedURL(nil)
             }
             return
         }
         await MainActor.run {
-            appcastURL = URL(
-                string: "https://github.com/c0d3d-net/C3.CodeEdit/releases/download/\(result.tagName)/appcast.xml"
-            )!
+            appcastURL = nextURL
             self.updater?.setFeedURL(appcastURL)
         }
     }
@@ -57,11 +66,13 @@ class SoftwareUpdater: NSObject, ObservableObject, SPUUpdaterDelegate {
         super.init()
         guard Self.isAvailable else { return }
 
-        updater = SPUStandardUpdaterController(
+        let controller = SPUStandardUpdaterController(
             startingUpdater: true,
             updaterDelegate: self,
             userDriverDelegate: nil
-        ).updater
+        )
+        updaterController = controller
+        updater = controller.updater
 
         feedURLTask = Task {
             await setFeedURL()

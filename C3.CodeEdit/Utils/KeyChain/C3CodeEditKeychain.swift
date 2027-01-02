@@ -211,9 +211,11 @@ class C3CodeEditKeychain {
      - returns: An string array with all keys from the keychain.
      */
     var allKeys: [String] {
+        lock.lock()
+        defer { lock.unlock() }
+
         var query: [String: Any] = [
             C3CodeEditKeychainConstants.class: kSecClassGenericPassword,
-            C3CodeEditKeychainConstants.returnData: true,
             C3CodeEditKeychainConstants.returnAttributes: true,
             C3CodeEditKeychainConstants.returnReference: true,
             C3CodeEditKeychainConstants.matchLimit: C3CodeEditKeychainConstants.secMatchLimitAll

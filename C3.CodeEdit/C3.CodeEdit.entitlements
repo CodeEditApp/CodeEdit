@@ -13,7 +13,7 @@
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>net.c0d3d.C3CodeEdit.shared</string>
-		<string>$(TeamIdentifierPrefix)</string>
+		<string>$(TeamIdentifierPrefix)net.c0d3d.C3CodeEdit.shared</string>
 	</array>
 </dict>
 </plist>

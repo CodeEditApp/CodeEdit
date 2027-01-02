@@ -238,7 +238,7 @@
 		<dict>
 			<key>CFBundleTypeExtensions</key>
 			<array>
-				<string>Swift</string>
+				<string>swift</string>
 			</array>
 			<key>CFBundleTypeName</key>
 			<string>Swift source code</string>
@@ -1264,7 +1264,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.3.6</string>
+	<string>1.0</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

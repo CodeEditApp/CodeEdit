@@ -7,7 +7,8 @@ on:
 
 jobs:
   deploy:
+    if: ${{ vars.C3_RELEASES_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Send deploy request to Vercel
-        run: curl -X POST ${{ secrets.VERCEL_DEPLOY_URL }}
+        run: curl -X POST "${{ secrets.VERCEL_DEPLOY_URL }}"

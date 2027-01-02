@@ -34,7 +34,7 @@ class GitConfigClient {
         if global {
             fullCommand += " --global"
         } else if let projectURL = projectURL {
-            fullCommand = "cd \(projectURL.relativePath.escapedDirectory()); " + fullCommand
+            fullCommand = "cd \(projectURL.relativePath.shellEscaped()); " + fullCommand
         }
 
         fullCommand += " \(command)"

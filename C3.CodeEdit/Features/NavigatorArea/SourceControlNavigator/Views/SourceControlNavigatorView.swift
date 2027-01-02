@@ -67,7 +67,7 @@ struct SourceControlNavigatorTabs: View {
                  actions: {
                     Button("Initialize") {
                         Task {
-                            try await sourceControlManager.initiate()
+                            try? await sourceControlManager.initiate()
                         }
                     }
                 }

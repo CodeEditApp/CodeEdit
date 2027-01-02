@@ -8,15 +8,15 @@
 import SwiftUI
 
 struct SettingsWindow: Scene {
-    private let updater = SoftwareUpdater()
+    private let updater = SoftwareUpdater.shared
 
     var body: some Scene {
         Window("Settings", id: SceneID.settings.rawValue) {
             SettingsView(updater: updater)
                 .frame(minWidth: 715, maxWidth: 715)
                 .task {
-                    let window = NSApp.windows.first { $0.identifier?.rawValue == SceneID.settings.rawValue }!
-                    window.titlebarAppearsTransparent = true
+                    let window = NSApp.windows.first { $0.identifier?.rawValue == SceneID.settings.rawValue }
+                    window?.titlebarAppearsTransparent = true
                 }
         }
         .windowStyle(.automatic)

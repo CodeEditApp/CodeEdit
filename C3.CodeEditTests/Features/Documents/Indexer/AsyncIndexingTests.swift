@@ -56,7 +56,7 @@ final class AsyncIndexingTests: XCTestCase {
             XCTAssertEqual(results.count, 2, "Unexpected indexing results.")
             asyncManager.index.flush()
             let searchStream = await asyncManager.search(query: "asperiores", 10)
-            for try await result in searchStream {
+            for await result in searchStream {
                 let urls: [(URL, Float)] = result.results.compactMap {
                     ($0.url, $0.score)
                 }

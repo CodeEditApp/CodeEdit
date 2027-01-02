@@ -56,7 +56,7 @@ jobs:
       - name: Build C3.CodeEdit
         env:
           APPLE_TEAM_ID:  ${{ secrets.APPLE_TEAM_ID }}
-        run: xcodebuild -project C3.CodeEdit.xcodeproj -scheme C3.CodeEdit -configuration Pre -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/C3.CodeEdit.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" archive | xcbeautify --renderer github-actions --is-ci
+        run: xcodebuild -project C3.CodeEdit.xcodeproj -scheme C3.CodeEdit -configuration Pre -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/C3.CodeEdit.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" -skipPackagePluginValidation archive | xcbeautify --renderer github-actions --is-ci
       
       ############################
       # Sign
@@ -71,7 +71,7 @@ jobs:
           codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/Frameworks/CodeLanguages_Container.framework"
           codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --deep --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/Frameworks/Sparkle.framework"
           codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp --entitlements "$GITHUB_WORKSPACE/OpenWithC3CodeEdit/OpenWithC3CodeEdit.entitlements" "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/PlugIns/OpenWithC3CodeEdit.appex"
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp --entitlements "$GITHUB_WORKSPACE/C3.CodeEdit/C3.CodeEdit.entitlements" "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app"
 
       ############################
       # DMG & Notarize
@@ -117,7 +117,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: "C3.CodeEdit-${{ env.APP_BUILD }}-dSYMs"
-          path: "${{ RUNNER.TEMP }}/C3.CodeEdit.xcarchive/dSYMs"
+          path: "${{ runner.temp }}/C3.CodeEdit.xcarchive/dSYMs"
           if-no-files-found: error
           # overwrite files for the same build number
           overwrite: true
@@ -167,8 +167,8 @@ jobs:
         with:
           title: "v${{ env.APP_VERSION }}"
           files: |
-            ${{ RUNNER.TEMP }}/Sparkle_Archive/C3.CodeEdit.dmg
-            ${{ RUNNER.TEMP }}/Sparkle_Archive/appcast.xml
+            ${{ runner.temp }}/Sparkle_Archive/C3.CodeEdit.dmg
+            ${{ runner.temp }}/Sparkle_Archive/appcast.xml
           automatic_release_tag: "v${{ env.APP_VERSION }}"
           prerelease: false
           repo_token: "${{ secrets.GITHUB_TOKEN }}"

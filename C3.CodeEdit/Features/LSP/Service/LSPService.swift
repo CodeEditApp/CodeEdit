@@ -120,6 +120,8 @@ final class LSPService: ObservableObject {
     var languageConfigs: [LanguageIdentifier: LanguageServerBinary] = [:]
     /// Holds all the event listeners for each active language client
     var eventListeningTasks: [ClientKey: Task<Void, Never>] = [:]
+    /// Tracks in-flight server startup tasks to prevent duplicate launches for the same key.
+    private var startingServers: [ClientKey: Task<LanguageServerType, Error>] = [:]
 
     @AppSettings(\.developerSettings.lspBinaries)
     var lspBinaries
@@ -187,22 +189,35 @@ final class LSPService: ObservableObject {
         for languageId: LanguageIdentifier,
         workspacePath: String
     ) async throws -> LanguageServerType {
+        let key = ClientKey(languageId, workspacePath)
+        if let existing = languageClients[key] {
+            return existing
+        }
+        if let inFlight = startingServers[key] {
+            return try await inFlight.value
+        }
+
         guard let serverBinary = languageConfigs[languageId] else {
             logger.error("Couldn't find language sever binary for \(languageId.rawValue)")
             throw LSPError.binaryNotFound
         }
 
-        logger.info("Starting \(languageId.rawValue) language server")
-        let server = try await LanguageServerType.createServer(
-            for: languageId,
-            with: serverBinary,
-            workspacePath: workspacePath
-        )
-        languageClients[ClientKey(languageId, workspacePath)] = server
-        logger.info("Successfully started \(languageId.rawValue) language server")
+        let startTask = Task<LanguageServerType, Error> { @MainActor in
+            logger.info("Starting \(languageId.rawValue) language server")
+            let server = try await LanguageServerType.createServer(
+                for: languageId,
+                with: serverBinary,
+                workspacePath: workspacePath
+            )
+            languageClients[key] = server
+            logger.info("Successfully started \(languageId.rawValue) language server")
+            self.startListeningToEvents(for: key)
+            return server
+        }
+        startingServers[key] = startTask
+        defer { startingServers.removeValue(forKey: key) }
 
-        self.startListeningToEvents(for: ClientKey(languageId, workspacePath))
-        return server
+        return try await startTask.value
     }
 
     // MARK: - Document Management
@@ -235,7 +250,7 @@ final class LSPService: ObservableObject {
             } catch {
                 let uri = document.languageServerURI
                 // swiftlint:disable:next line_length
-                self.logger.error("Failed to close document: \(uri ?? "<NO URI>", privacy: .private), language: \(lspLanguage.rawValue). Error \(error)")
+                self.logger.error("Failed to open document: \(uri ?? "<NO URI>", privacy: .private), language: \(lspLanguage.rawValue). Error \(error)")
             }
         }
     }
@@ -274,6 +289,7 @@ final class LSPService: ObservableObject {
                 }
             }
             for (key, _) in clientKeys {
+                self.stopListeningToEvents(for: key)
                 self.languageClients.removeValue(forKey: key)
             }
         }

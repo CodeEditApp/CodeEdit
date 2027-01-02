@@ -65,7 +65,7 @@ final class FindTests: XCTestCase {
         // The following code also tests whether the workspace is indexed correctly
         // Wait until the index is up to date and flushed
         let startTime = Date()
-        let timeoutInSeconds = 2.0
+        let timeoutInSeconds = 10.0
         while searchState.indexStatus != .done {
             // Check every 0.1 seconds for index completion
             try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 seconds

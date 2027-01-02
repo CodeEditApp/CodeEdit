@@ -35,6 +35,7 @@ class ShellClient {
     }
 
     /// Cancellable tasks
+    private let cancellablesLock = NSLock()
     var cancellables: [UUID: AnyCancellable] = [:]
 
     /// Run a command
@@ -63,16 +64,18 @@ class ShellClient {
         // the Notification with Name: `NSFileHandleDataAvailable`
         outputHandler.waitForDataInBackgroundAndNotify()
         let id = UUID()
-        self.cancellables[id] = NotificationCenter
+        let cancellable = NotificationCenter
             .default
             .publisher(for: .NSFileHandleDataAvailable, object: outputHandler)
-            .sink { _ in
+            .sink { [weak self] _ in
                 let data = outputHandler.availableData
                 guard !data.isEmpty else {
                     // if no data is available anymore
                     // we should cancel this cancellable
                     // and mark the subject as finished
-                    self.cancellables.removeValue(forKey: id)
+                    self?.cancellablesLock.lock()
+                    self?.cancellables.removeValue(forKey: id)
+                    self?.cancellablesLock.unlock()
                     subject.send(completion: .finished)
                     return
                 }
@@ -84,6 +87,9 @@ class ShellClient {
                     .forEach({ subject.send(String($0)) })
                 outputHandler.waitForDataInBackgroundAndNotify()
             }
+        cancellablesLock.lock()
+        cancellables[id] = cancellable
+        cancellablesLock.unlock()
         task.launch()
         return subject.eraseToAnyPublisher()
     }
@@ -95,7 +101,7 @@ class ShellClient {
         let (task, pipe) = generateProcessAndPipe(args)
 
         return AsyncThrowingStream { continuation in
-            pipe.fileHandleForReading.readabilityHandler = { [unowned pipe] fileHandle in
+            pipe.fileHandleForReading.readabilityHandler = { [weak pipe] fileHandle in
                 let data = fileHandle.availableData
                 if !data.isEmpty {
                     guard let output = String(bytes: data, encoding: .utf8) else {
@@ -105,17 +111,17 @@ class ShellClient {
                     output.split(whereSeparator: \.isNewline)
                         .forEach({ continuation.yield(String($0)) })
                 } else {
-                    if !task.isRunning && task.terminationStatus != 0 {
+                    // Clean up the handler to prevent repeated calls and continuation finishes for the same
+                    // process.
+                    pipe?.fileHandleForReading.readabilityHandler = nil
+                    task.waitUntilExit()
+                    if task.terminationStatus != 0 {
                         continuation.finish(
                             throwing: ShellClientError.taskTerminated(code: Int(task.terminationStatus))
                         )
                     } else {
                         continuation.finish()
                     }
-
-                    // Clean up the handler to prevent repeated calls and continuation finishes for the same
-                    // process.
-                    pipe.fileHandleForReading.readabilityHandler = nil
                 }
             }
 

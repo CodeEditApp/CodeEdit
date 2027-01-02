@@ -153,7 +153,11 @@ final class SemanticTokenHighlightProvider<
         // Send off a request to get the initial token data
         self.textView = textView
         Task {
-            try await self.documentDidChange()
+            do {
+                try await self.documentDidChange()
+            } catch {
+                // Ignore initial semantic token request errors; subsequent edits will retry.
+            }
         }
     }
 

@@ -11,7 +11,7 @@ func projectPath() -> String {
     return String(
         URL(fileURLWithPath: #filePath)
             .pathComponents
-            .prefix(while: { $0 != "CodeEditUITests" })
+            .prefix(while: { $0 != "C3.CodeEditUITests" })
             .joined(separator: "/")
             .dropFirst()
     )
@@ -29,7 +29,7 @@ private func makeTempID() -> String {
 }
 
 func tempProjectPath() throws -> String {
-    let baseDir = FileManager.default.temporaryDirectory.appending(path: "CodeEditUITests")
+    let baseDir = FileManager.default.temporaryDirectory.appending(path: "C3.CodeEditUITests")
     let id = makeTempID()
     let path = baseDir.appending(path: id)
     try FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
@@ -37,7 +37,7 @@ func tempProjectPath() throws -> String {
 }
 
 func cleanUpTempProjectPaths() throws {
-    let baseDir = FileManager.default.temporaryDirectory.appending(path: "CodeEditUITests")
+    let baseDir = FileManager.default.temporaryDirectory.appending(path: "C3.CodeEditUITests")
     try FileManager.default.removeItem(at: baseDir)
     tempProjectPathIds.removeAll()
 }

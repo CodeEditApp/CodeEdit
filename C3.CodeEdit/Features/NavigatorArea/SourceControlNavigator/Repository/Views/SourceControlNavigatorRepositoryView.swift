@@ -88,7 +88,7 @@ struct SourceControlNavigatorRepositoryView: View {
                 Button("Apply") {
                     if let stashEntry = stashEntryToApply {
                         Task {
-                            try await sourceControlManager.applyStashEntry(stashEntry: stashEntry)
+                            try? await sourceControlManager.applyStashEntry(stashEntry: stashEntry)
                             applyStashedChangesIsPresented = false
                             stashEntryToApply = nil
                         }
@@ -97,8 +97,8 @@ struct SourceControlNavigatorRepositoryView: View {
                 Button("Apply and Delete") {
                     if let stashEntry = stashEntryToApply {
                         Task {
-                            try await sourceControlManager.applyStashEntry(stashEntry: stashEntry)
-                            try await sourceControlManager.deleteStashEntry(stashEntry: stashEntry)
+                            try? await sourceControlManager.applyStashEntry(stashEntry: stashEntry)
+                            try? await sourceControlManager.deleteStashEntry(stashEntry: stashEntry)
                             applyStashedChangesIsPresented = false
                             stashEntryToApply = nil
                         }

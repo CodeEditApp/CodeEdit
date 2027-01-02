@@ -91,6 +91,16 @@ final class RegistryManager: ObservableObject {
                 "title": "Removing \(packageName)"
             ]
         )
+        defer {
+            NotificationCenter.default.post(
+                name: .taskNotification,
+                object: nil,
+                userInfo: [
+                    "id": packageName,
+                    "action": "delete"
+                ]
+            )
+        }
 
         do {
             try await Task.detached(priority: .userInitiated) {
@@ -180,6 +190,10 @@ final class RegistryManager: ObservableObject {
         fail failed: Bool
     ) {
         if failed {
+            TaskNotificationHandler.postTask(
+                action: .delete,
+                model: TaskNotificationModel(id: id, title: "Failed to install \(activityName)", isLoading: false)
+            )
             NotificationManager.shared.post(
                 iconSymbol: "xmark.circle",
                 iconColor: .clear,
@@ -219,7 +233,6 @@ final class RegistryManager: ObservableObject {
                 guard let self = self else { return }
                 self.cachedRegistry = nil
                 self.cleanupTimer = nil
-                await self.downloadRegistryItems()
             }
         }
 

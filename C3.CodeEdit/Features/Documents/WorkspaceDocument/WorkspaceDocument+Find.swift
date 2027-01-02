@@ -104,44 +104,31 @@ extension WorkspaceDocument.SearchState {
         }
 
         let asyncController = SearchIndexer.AsyncManager(index: indexer)
-        let evaluateResultGroup = DispatchGroup()
-        let evaluateSearchQueue = DispatchQueue(label: "net.c0d3d.C3CodeEdit.EvaluateSearch")
-
         let searchStream = await asyncController.search(query: searchQuery, 20)
-        for try await result in searchStream {
-            for file in result.results {
-                let fileURL = file.url
-                let fileScore = file.score
-                let capturedRegexPattern = regexPattern
 
-                evaluateSearchQueue.async(group: evaluateResultGroup) {
-                    evaluateResultGroup.enter()
-                    Task { [weak self] in
-                        guard let self else {
-                            evaluateResultGroup.leave()
-                            return
-                        }
-
-                        let result = await self.evaluateSearchResult(
+        await withTaskGroup(of: SearchResultModel?.self) { group in
+            for await result in searchStream {
+                for file in result.results {
+                    let fileURL = file.url
+                    let fileScore = file.score
+                    let capturedRegexPattern = regexPattern
+                    group.addTask { [weak self] in
+                        await self?.evaluateSearchResult(
                             fileURL: fileURL,
                             fileScore: fileScore,
                             regexPattern: capturedRegexPattern
                         )
-
-                        if let result = result {
-                            await self.appendNewResultsToTempResults(newResult: result)
-                        }
-                        evaluateResultGroup.leave()
                     }
+                }
+            }
+            for await evaluated in group {
+                if let evaluated {
+                    await appendNewResultsToTempResults(newResult: evaluated)
                 }
             }
         }
 
-        evaluateResultGroup.notify(queue: evaluateSearchQueue) {
-            Task { @MainActor [weak self] in
-                self?.setSearchResults()
-            }
-        }
+        await setSearchResults()
     }
 
     /// Appends a new search result to the temporary search results array on the main thread.

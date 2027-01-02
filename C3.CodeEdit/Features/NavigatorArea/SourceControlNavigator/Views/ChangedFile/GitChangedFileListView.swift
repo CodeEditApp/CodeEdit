@@ -32,10 +32,14 @@ struct GitChangedFileListView: View {
                     .onChange(of: staged) { _, newStaged in
                         Task {
                             if changedFile.isStaged != newStaged {
-                                if newStaged {
-                                    try await sourceControlManager.add([changedFile.fileURL])
-                                } else {
-                                    try await sourceControlManager.reset([changedFile.fileURL])
+                                do {
+                                    if newStaged {
+                                        try await sourceControlManager.add([changedFile.fileURL])
+                                    } else {
+                                        try await sourceControlManager.reset([changedFile.fileURL])
+                                    }
+                                } catch {
+                                    staged = changedFile.isStaged
                                 }
                             }
                         }

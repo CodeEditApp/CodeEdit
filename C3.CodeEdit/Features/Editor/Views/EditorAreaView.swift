@@ -127,9 +127,9 @@ struct EditorAreaView: View {
                             file: editor.selectedTab?.file,
                             shouldShowTabBar: shouldShowTabBar,
                             codeFile: fileBinding
-                        ) { [weak editor] newFile in
-                            if let file = editor?.selectedTab, let index = editor?.tabs.firstIndex(of: file) {
-                                editor?.openTab(file: newFile, at: index)
+                        ) { newFile in
+                            if let file = editor.selectedTab, let index = editor.tabs.firstIndex(of: file) {
+                                editor.openTab(file: newFile, at: index)
                             }
                         }
                         .environmentObject(editor)

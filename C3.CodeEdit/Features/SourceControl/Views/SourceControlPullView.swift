@@ -41,7 +41,7 @@ struct SourceControlPullView: View {
             .scrollContentBackground(.hidden)
             .onAppear {
                 Task {
-                    preferRebaseWhenPulling = try await gitConfig.get(key: "pull.rebase", global: true) ?? false
+                    preferRebaseWhenPulling = (try? await gitConfig.get(key: "pull.rebase", global: true)) ?? false
                     if preferRebaseWhenPulling {
                         sourceControlManager.operationRebase = true
                     }

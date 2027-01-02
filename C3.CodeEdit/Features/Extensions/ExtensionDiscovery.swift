@@ -8,7 +8,6 @@
 import Foundation
 import ExtensionFoundation
 import CollectionConcurrencyKit
-import GRDB
 
 /// Discovery of available extension endpoints.
 final class ExtensionDiscovery: ObservableObject {
@@ -17,9 +16,6 @@ final class ExtensionDiscovery: ObservableObject {
 
     /// Endpoint used by extensions.
     static var endPointIdentifier = "net.c0d3d.C3CodeEdit.extension"
-
-    private static var dbURL = URL.libraryDirectory
-        .appending(path: "Preferences/com.apple.LaunchServices/com.apple.LaunchServices.SettingsStore.sql")
 
     /// Publishes a list of extension endpoints approved by the user.
     /// These endpoints can be used to create new extension processes with XPC.
@@ -79,15 +75,11 @@ final class ExtensionDiscovery: ObservableObject {
                 guard !Task.isCancelled && self != nil else { return }
                 do {
                     if availability.disabledCount > 0 {
-                        print("Found \(availability.disabledCount) disabled extensions, trying to activate...")
-                        try await self?.activateDisabledExtensions()
+                        print("Found \(availability.disabledCount) disabled extensions awaiting user approval.")
                     }
 
                     if availability.unapprovedCount > 0 {
-                        print("Found \(availability.disabledCount) unapproved extensions, trying to activate...")
-
-                        let identifiers = [("com.tweety.TestCodeEdit.AutoActivatedExtension", "2MMGJGVTB4")]
-                        try await self?.activateUnapprovedExtensions(with: identifiers)
+                        print("Found \(availability.unapprovedCount) unapproved extensions awaiting user approval.")
                     }
 
                     let sequence = try AppExtensionIdentity.matching(appExtensionPointIDs: Self.endPointIdentifier)
@@ -97,44 +89,8 @@ final class ExtensionDiscovery: ObservableObject {
                     guard let extensions else { return }
                     await self?.updateExtensions(endpoints: extensions)
                 } catch {
-                    print("Could not auto-activate extensions.")
+                    print("Could not refresh available extensions: \(error.localizedDescription)")
                 }
-            }
-        }
-    }
-
-    struct SettingsStoreRecord: Codable, TableRecord, FetchableRecord, PersistableRecord {
-        var identifier: String
-        var timestamp: String
-        var userElection: Int
-
-        static var databaseTableName: String = "Election"
-    }
-
-    private func activateDisabledExtensions() async throws {
-        let dbQueue = try DatabaseQueue(path: Self.dbURL.path())
-
-        return try await dbQueue.write {
-            try SettingsStoreRecord
-                .filter(Column("identifier").like("%\(Self.endPointIdentifier)%"))
-                .filter(Column("userElection") == 2)
-                .updateAll($0, Column("userElection") -= 1)
-        }
-    }
-
-    private func activateUnapprovedExtensions(with identifiers: [(bundleID: String, devID: String)]) async throws {
-        let dbQueue = try DatabaseQueue(path: Self.dbURL.path())
-
-        return try await dbQueue.write { table in
-            try identifiers.map { identifier in
-                SettingsStoreRecord(
-                    // swiftlint:disable:next line_length
-                    identifier: "\(Bundle.main.bundleIdentifier!)::\(Self.endPointIdentifier):\(identifier.bundleID):\(identifier.devID)",
-                    timestamp: String(Date.now.description.dropLast(6)),
-                    userElection: 1
-                )
-            }.forEach {
-                try $0.save(table)
             }
         }
     }

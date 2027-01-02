@@ -28,7 +28,7 @@ enum ShellIntegration {
         case bashShellFileNotFound
         case zshShellFileNotFound
 
-        var localizedDescription: String {
+        var errorDescription: String? {
             switch self {
             case .bashShellFileNotFound:
                 return "Failed to find bash injection file."
@@ -153,6 +153,7 @@ enum ShellIntegration {
         let envZDotDir = environment.first(where: { $0.starts(with: "ZDOTDIR=") })?.trimmingPrefix("ZDOTDIR=")
         let userZDotDir = (envZDotDir?.isEmpty ?? true) ? currentUser?.homeDir ?? "~" : String(envZDotDir ?? "")
 
+        environment.removeAll { $0.starts(with: "\(Variables.zDotDir)=") }
         environment.append("\(Variables.zDotDir)=\(tempDir.path())")
         environment.append("\(Variables.userZDotDir)=\(userZDotDir)")
 

@@ -25,4 +25,5 @@ set -o pipefail && arch -"${ARCH}" xcodebuild \
            -scheme C3.CodeEdit \
            -destination "platform=macOS,arch=${ARCH}" \
            CODE_SIGNING_ALLOWED="${CODE_SIGNING_ALLOWED:-YES}" \
+           -skipPackagePluginValidation \
            clean test | xcbeautify --renderer github-actions -q --is-ci

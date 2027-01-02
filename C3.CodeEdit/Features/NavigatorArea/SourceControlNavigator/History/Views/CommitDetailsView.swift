@@ -64,7 +64,7 @@ struct CommitDetailsView: View {
         }
         .onAppear {
             Task {
-                try await updateCommitChanges()
+                try? await updateCommitChanges()
             }
         }
     }

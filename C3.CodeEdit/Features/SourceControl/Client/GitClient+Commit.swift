@@ -13,29 +13,28 @@ extension GitClient {
     /// - Parameters:
     ///   - message: Commit message
     func commit(message: String, details: String?) async throws {
-        let message = message.replacingOccurrences(of: #"""#, with: #"\""#)
-        let command: String
-
-        if let msgDetails = details {
-            command = "commit --message=\"\(message + (msgDetails.isEmpty ? "" : ("\n\n" + msgDetails)))\""
+        let fullMessage: String
+        if let msgDetails = details, !msgDetails.isEmpty {
+            fullMessage = message + "\n\n" + msgDetails
         } else {
-            command = "commit --message=\"\(message)\""
+            fullMessage = message
         }
 
-        _ = try await run(command)
+        _ = try await run("commit --message=\(fullMessage.shellEscaped())")
     }
 
     /// Add file to git
     /// - Parameter file: File to add
     func add(_ files: [URL]) async throws {
-        let output = try await run("add \(files.map { "'\($0.path(percentEncoded: false))'" }.joined(separator: " "))")
+        let paths = files.map { $0.path(percentEncoded: false).shellEscaped() }.joined(separator: " ")
+        let output = try await run("add \(paths)")
         print(output)
     }
 
     /// Add file to git
     /// - Parameter file: File to add
     func reset(_ files: [URL]) async throws {
-        _ = try await run("reset \(files.map { "'\($0.path(percentEncoded: false))'" }.joined(separator: " "))")
+        _ = try await run("reset \(files.map { $0.path(percentEncoded: false).shellEscaped() }.joined(separator: " "))")
     }
 
     /// Returns tuple of unsynced commits both ahead and behind
@@ -46,7 +45,7 @@ extension GitClient {
 
     func getCommitChangedFiles(commitSHA: String) async throws -> [GitChangedFile] {
         do {
-            let output = try await run("diff-tree --no-commit-id --name-status -r \(commitSHA)")
+            let output = try await run("diff-tree --no-commit-id --name-status -r \(commitSHA.shellEscaped())")
             let data = output
                 .trimmingCharacters(in: .newlines)
                 .components(separatedBy: "\n")

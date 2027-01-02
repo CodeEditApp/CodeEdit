@@ -97,3 +97,4 @@ iOSInjectionProject/
 .c3codeedit
 .idea
 .vscode
+*.profraw

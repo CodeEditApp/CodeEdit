@@ -14,7 +14,7 @@ struct C3CodeEditApp: App {
     @NSApplicationDelegateAdaptor var appdelegate: AppDelegate
     @ObservedObject var settings = Settings.shared
 
-    let updater: SoftwareUpdater = SoftwareUpdater()
+    let updater: SoftwareUpdater = SoftwareUpdater.shared
 
     init() {
         // Register singleton services before anything else

@@ -81,6 +81,7 @@ final class C3CodeEditDocumentController: NSDocumentController {
         completionHandler: @escaping (NSDocument?, Bool, Error?) -> Void
     ) {
         guard !openFileInExistingWorkspace(url: url) else {
+            completionHandler(nil, true, nil)
             return
         }
 
@@ -124,7 +125,7 @@ final class C3CodeEditDocumentController: NSDocumentController {
     override func removeDocument(_ document: NSDocument) {
         super.removeDocument(document)
 
-        if let workspace = document as? WorkspaceDocument, let path = workspace.fileURL?.absoluteURL.path() {
+        if let workspace = document as? WorkspaceDocument, let path = workspace.fileURL?.absolutePath {
             lspService.closeWorkspace(path)
         }
 

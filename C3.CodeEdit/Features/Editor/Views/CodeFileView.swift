@@ -18,6 +18,7 @@ struct CodeFileView: View {
     @ObservedObject private var codeFile: CodeFileDocument
 
     @State private var treeSitterClient: TreeSitterClient = TreeSitterClient()
+    @State private var markdownCoordinator: MarkdownTextViewCoordinator?
 
     /// Any coordinators passed to the view.
     private var textViewCoordinators: [TextViewCoordinator]
@@ -82,10 +83,19 @@ struct CodeFileView: View {
         self._editorInstance = .init(wrappedValue: editorInstance)
         self._codeFile = .init(wrappedValue: codeFile)
 
-        self.textViewCoordinators = textViewCoordinators
+        var coordinators = textViewCoordinators
             + [editorInstance.rangeTranslator]
             + [codeFile.contentCoordinator]
             + [codeFile.languageServerObjects.textCoordinator]
+        let languageId = codeFile.getLanguage().id
+        if languageId == .markdown || languageId == .markdownInline {
+            let coordinator = MarkdownTextViewCoordinator()
+            self._markdownCoordinator = State(initialValue: coordinator)
+            coordinators.append(coordinator)
+        } else {
+            self._markdownCoordinator = State(initialValue: nil)
+        }
+        self.textViewCoordinators = coordinators
         self.isEditable = isEditable
 
         if let openOptions = codeFile.openOptions {
@@ -136,7 +146,7 @@ struct CodeFileView: View {
                 ),
                 layout: .init(
                     editorOverscroll: overscroll.overscrollPercentage,
-                    contentInsets: edgeInsets.nsEdgeInsets,
+                    contentInsets: edgeInsets == EdgeInsets() ? nil : edgeInsets.nsEdgeInsets,
                     additionalTextInsets: NSEdgeInsets(top: 2, left: 0, bottom: 0, right: 0)
                 ),
                 peripherals: .init(
@@ -158,12 +168,19 @@ struct CodeFileView: View {
                     )
                 },
                 set: { newState in
-                    editorInstance.cursorPositions = newState.cursorPositions ?? []
+                    let newCursorPositions = newState.cursorPositions ?? []
+                    if editorInstance.cursorPositions != newCursorPositions {
+                        editorInstance.cursorPositions = newCursorPositions
+                    }
                     editorInstance.scrollPosition = newState.scrollPosition
-                    editorInstance.findText = newState.findText
-                    editorInstance.findTextSubject.send(newState.findText)
-                    editorInstance.replaceText = newState.replaceText
-                    editorInstance.replaceTextSubject.send(newState.replaceText)
+                    if editorInstance.findText != newState.findText {
+                        editorInstance.findText = newState.findText
+                        editorInstance.findTextSubject.send(newState.findText)
+                    }
+                    if editorInstance.replaceText != newState.replaceText {
+                        editorInstance.replaceText = newState.replaceText
+                        editorInstance.replaceTextSubject.send(newState.replaceText)
+                    }
                 }
             ),
             highlightProviders: highlightProviders,
