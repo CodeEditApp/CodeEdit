@@ -1,0 +1,31 @@
+{
+  "grdb.swift": {
+    "path": "Vendor/GRDB.swift",
+    "repository": "https://github.com/groue/GRDB.swift.git",
+    "version": "6.29.3",
+    "revision": "2cf6c756e1e5ef6901ebae16576a7e4e4b834622",
+    "runtimeSourceRoots": [
+      "GRDB",
+      "Sources"
+    ],
+    "upstreamManifest": "Package.swift",
+    "changes": [
+      "Raise watchOS minimum from 4.0 to 9.0",
+      "Omit upstream test targets and fixtures; runtime sources and licenses unchanged"
+    ]
+  },
+  "zipfoundation": {
+    "path": "Vendor/ZIPFoundation",
+    "repository": "https://github.com/weichsel/ZIPFoundation",
+    "version": "0.9.20",
+    "revision": "22787ffb59de99e5dc1fbfe80b19c97a904ad48d",
+    "runtimeSourceRoots": [
+      "Sources"
+    ],
+    "upstreamManifest": "Package@swift-5.9.swift",
+    "changes": [
+      "Raise watchOS minimum from 4.0 to 9.0",
+      "Omit upstream test targets and fixtures; runtime sources and licenses unchanged"
+    ]
+  }
+}

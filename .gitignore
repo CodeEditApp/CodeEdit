@@ -94,5 +94,7 @@ iOSInjectionProject/
 
 .DS_Store
 .codeedit
+.c3codeedit
 .idea
 .vscode
+*.profraw

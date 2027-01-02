@@ -1,4 +1,4 @@
-# ``CodeEdit``
+# ``C3CodeEdit``
 
 ## Topics
 
@@ -40,7 +40,7 @@
 - ``CEWorkspaceFile``
 - ``CEWorkspaceFileManager``
 - ``CodeFileDocument``
-- ``CodeEditDocumentController``
+- ``C3CodeEditDocumentController``
 
 ### Feedback
 
@@ -83,7 +83,7 @@
 
 ### Utils
 
-- ``CodeEditKeychain``
+- ``C3CodeEditKeychain``
 - ``ShellClient``
 - ``FileIcon``
 

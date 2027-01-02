@@ -1,5 +1,6 @@
 MIT License
 
+Copyright (c) 2026 C0D3D (C3.CodeEdit fork modifications)
 Copyright (c) 2022 CodeEdit
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

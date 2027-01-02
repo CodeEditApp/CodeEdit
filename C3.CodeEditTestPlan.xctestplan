@@ -1,0 +1,58 @@
+{
+  "configurations" : [
+    {
+      "id" : "54F3AF04-2CB5-4C73-888F-75ABD9B93999",
+      "name" : "Configuration 1",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:C3.CodeEdit.xcodeproj",
+      "identifier" : "B658FB2B27DA9E0F00EA4DBD",
+      "name" : "C3.CodeEdit"
+    }
+  },
+  "testTargets" : [
+    {
+      "skippedTests" : [
+        "C3CodeEditUIUnitTests",
+        "C3CodeEditUIUnitTests\/testBranchPickerDark()",
+        "C3CodeEditUIUnitTests\/testBranchPickerLight()",
+        "C3CodeEditUIUnitTests\/testEffectViewDark()",
+        "C3CodeEditUIUnitTests\/testEffectViewLight()",
+        "C3CodeEditUIUnitTests\/testFontPickerViewDark()",
+        "C3CodeEditUIUnitTests\/testFontPickerViewLight()",
+        "C3CodeEditUIUnitTests\/testHelpButtonDark()",
+        "C3CodeEditUIUnitTests\/testHelpButtonLight()",
+        "C3CodeEditUIUnitTests\/testSegmentedControlDark()",
+        "C3CodeEditUIUnitTests\/testSegmentedControlLight()",
+        "C3CodeEditUIUnitTests\/testSegmentedControlProminentDark()",
+        "C3CodeEditUIUnitTests\/testSegmentedControlProminentLight()",
+        "RegistryTests",
+        "WelcomeModuleUnitTests",
+        "WelcomeModuleUnitTests\/testRecentJSFileDarkSnapshot()",
+        "WelcomeModuleUnitTests\/testRecentJSFileLightSnapshot()",
+        "WelcomeModuleUnitTests\/testRecentProjectItemDarkSnapshot()",
+        "WelcomeModuleUnitTests\/testRecentProjectItemLightSnapshot()",
+        "WelcomeModuleUnitTests\/testWelcomeActionViewDarkSnapshot()",
+        "WelcomeModuleUnitTests\/testWelcomeActionViewLightSnapshot()"
+      ],
+      "target" : {
+        "containerPath" : "container:C3.CodeEdit.xcodeproj",
+        "identifier" : "B658FB3C27DA9E1000EA4DBD",
+        "name" : "C3.CodeEditTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:C3.CodeEdit.xcodeproj",
+        "identifier" : "B658FB4627DA9E1000EA4DBD",
+        "name" : "C3.CodeEditUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

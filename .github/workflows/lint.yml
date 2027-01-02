@@ -6,8 +6,10 @@ on:
 
 jobs:
   SwiftLint:
-    runs-on: [self-hosted, macOS] # ubuntu-latest
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v3
+      - name: Set up macOS tools
+        uses: ./.github/actions/setup-macos
       - name: GitHub Action for SwiftLint
-        run: swiftlint --reporter github-actions-logging --strict
+        run: /bin/sh .github/scripts/lint.sh

@@ -1,4 +1,4 @@
-# ``CodeEdit/UtilityAreaView``
+# ``C3.CodeEdit/UtilityAreaView``
 
 ## Topics
 

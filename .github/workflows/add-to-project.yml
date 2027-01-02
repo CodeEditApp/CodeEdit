@@ -8,13 +8,14 @@ on:
 jobs:
   add-to-project:
     name: Add new issues labeled with enhancement or bug to project
+    if: ${{ vars.C3_PROJECT_URL != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/add-to-project@v0.4.0
         with:
           # You can target a repository in a different organization
           # to the issue
-          project-url: https://github.com/orgs/CodeEditApp/projects/3
+          project-url: ${{ vars.C3_PROJECT_URL }}
           github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
           labeled: enhancement, bug
           label-operator: OR

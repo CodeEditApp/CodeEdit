@@ -1,4 +1,4 @@
-# ``CodeEdit/AccountSettingsView``
+# ``C3.CodeEdit/AccountSettingsView``
 
 ## Topics
 

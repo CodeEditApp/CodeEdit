@@ -17,6 +17,7 @@ identifier_name:
 excluded:
   - CodeEditModules/.build # Where Swift Package Manager checks out dependency sources
   - DerivedData
+  - Vendor # Unmodified third-party library sources
 
 opt_in_rules:
   - attributes

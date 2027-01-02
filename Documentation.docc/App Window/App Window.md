@@ -6,7 +6,7 @@ A collection of all the views that make up the main app window.
 
 ### Window Controller
 
-- ``CodeEditWindowController``
+- ``C3CodeEditWindowController``
 - ``WorkspaceView``
 
 ### Main Content

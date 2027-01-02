@@ -5,6 +5,7 @@ on:
 
 jobs:
   jekyll:
+    if: ${{ vars.C3_RELEASES_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
     - name: Checkout 🛎

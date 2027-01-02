@@ -1,0 +1,18 @@
+{
+  "images": [
+    {
+      "filename": "icon_16x16.png",
+      "idiom": "mac",
+      "scale": "1x"
+    },
+    {
+      "filename": "icon_16x16@2x.png",
+      "idiom": "mac",
+      "scale": "2x"
+    }
+  ],
+  "info": {
+    "author": "C0D3D",
+    "version": 1
+  }
+}

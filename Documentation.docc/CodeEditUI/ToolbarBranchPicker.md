@@ -1,4 +1,4 @@
-# ``CodeEdit/ToolbarBranchPicker``
+# ``C3.CodeEdit/ToolbarBranchPicker``
 
 ## Overview
 

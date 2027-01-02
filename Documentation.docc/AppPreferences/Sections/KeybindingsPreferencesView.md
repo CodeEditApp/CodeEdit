@@ -1,4 +1,4 @@
-# ``CodeEdit/KeybindingsSettingsView``
+# ``C3.CodeEdit/KeybindingsSettingsView``
 
 ## Topics
 

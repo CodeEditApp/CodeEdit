@@ -4,12 +4,20 @@ on:
   workflow_call:
 jobs:
   test:
-    name: Testing CodeEdit
-    runs-on: [self-hosted, macOS]
+    name: Testing C3.CodeEdit
+    runs-on: macos-26
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
+      - name: Set up macOS tools
+        uses: ./.github/actions/setup-macos
+      - name: Validate fork branding
+        run: python3 .github/scripts/test_branding.py
+      - name: Validate hosted CI configuration
+        run: python3 .github/scripts/test_ci.py
       - name: Check Version Number exists
         run: exec ./.github/scripts/test_version_number.sh
       - name: Testing App
-        run: exec ./.github/scripts/test_app.sh arm
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+        run: exec ./.github/scripts/test_app.sh

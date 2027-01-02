@@ -1,36 +1,37 @@
-# Contribute to CodeEdit
+# Contribute to C3.CodeEdit
 
-Feel free to join and collaborate on our [Discord Server](https://discord.gg/vChUXVf9Em).
+C3.CodeEdit is maintained by **C0D3D** as an independent fork of [CodeEdit](https://github.com/CodeEditApp/CodeEdit).
+Submit fork-specific issues and pull requests to [c0d3d-net/C3.CodeEdit](https://github.com/c0d3d-net/C3.CodeEdit).
+Upstream community links and wiki pages are references for the original project, not support channels for this fork.
 
 > [!WARNING]
 > Please do not submit `localization` related pull requests at this time. 
 > Once we are ready to support more languages we will let you know with a guide on how to contribute here and on our [Discord Server](https://discord.gg/vChUXVf9Em).
 
-## Fork & Clone CodeEdit
+## Fork & Clone C3.CodeEdit
 
 Tap the **"Fork"** button on the top of the site. After forking clone the forked repository to your Mac.
 
 ## Explore Issues
 
-Find issues from the [Issues tab](https://github.com/CodeEditApp/CodeEdit/issues) or from the To Do column in our [project](https://github.com/orgs/CodeEditApp/projects/3). If you find an issue you want to work on, please indicate it in the issue and/or attach a draft PR once available. An admin or maintainer will then assign the Issue and/or PR to you.
-
+Find work in this fork's [Issues tab](https://github.com/c0d3d-net/C3.CodeEdit/issues). Discuss proposed changes with C0D3D before starting substantial work.
 > [!IMPORTANT]
 > Please make sure to first comment under an issue or ask a maintainer to assign you to the issue before working on it. This helps prevent multiple people from working on the same
 > thing, which could result in your work not being merged. Additionally, some issues might be reserved for those with more in-depth knowledge of the codebase.
 
 ## Getting Started
 
-Please read the [Getting Started](https://github.com/CodeEditApp/CodeEdit/wiki/Getting-Started) guide in our wiki.
+Please read the [Getting Started](https://github.com/CodeEditApp/CodeEdit/wiki/Getting-Started) guide in the upstream wiki, using `C3.CodeEdit.xcodeproj` and the `C3.CodeEdit` scheme for this fork.
 
-We also have a [troubleshooting guide](https://github.com/CodeEditApp/CodeEdit/wiki/Troubleshooting) that provides common resolutions.
+We also have a [troubleshooting guide](https://github.com/CodeEditApp/CodeEdit/wiki/Troubleshooting) from upstream that provides common resolutions.
 
 ## Code Style
 
-Please read our guide on [Code Style](https://github.com/CodeEditApp/CodeEdit/wiki/Code-Style) in our wiki.
+Please read our guide on [Code Style](https://github.com/CodeEditApp/CodeEdit/wiki/Code-Style) in the upstream wiki.
 
 ## Pull Request
 
-Once you are happy with your changes, submit a `Pull Request`.
+Once you are happy with your changes, submit a `Pull Request` to `c0d3d-net/C3.CodeEdit` unless you explicitly intend to contribute to upstream.
 
 The pull request opens with a template loaded. Fill out all fields that are relevant.
 
@@ -43,10 +44,9 @@ The `PR` should include following information:
 
 ### Checks, Tests & Documentation
 
-Request a review from one of our admins @austincondiff, @lukepistrol, @MarcoCarnevali, @jasonplatts, @pkasila or maintainers @cstef, @linusS1, @RayZhao1998, @wdg.
+Request review from **C0D3D** for changes to this fork.
 
-> [!TIP]
-> If it is your first PR, an admin will need to request a review for you.
+Run `python3 .github/scripts/test_branding.py`, the `C3.CodeEdit` Xcode test plan, and `swiftlint lint` before submitting. Signed distribution and automatic updates require independent fork credentials; do not restore upstream feeds or signing identity.
 
 > [!IMPORTANT]
 > Please resolve all `Violation` errors in Xcode (except: _TODO:_ warnings). Otherwise the swiftlint check on GitHub will fail.

@@ -1,4 +1,4 @@
-# ``CodeEdit/CodeEditKeychain``
+# ``C3.CodeEdit/C3CodeEditKeychain``
 
 ## Topics
 
@@ -8,5 +8,5 @@
 
 ### Enumerations
 
-- ``CodeEditKeychainAccessOptions``
-- ``CodeEditKeychainConstants``
+- ``C3CodeEditKeychainAccessOptions``
+- ``C3CodeEditKeychainConstants``

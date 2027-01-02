@@ -7,10 +7,16 @@ on:
 jobs:
   pre-release:
     name: Build and Publish Pre-release
-    runs-on: [self-hosted, macOS]
+    # Enable only after configuring C0D3D signing, provisioning, and Sparkle keys.
+    if: ${{ vars.C3_RELEASES_ENABLED == 'true' }}
+    runs-on: macos-26
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
+      - name: Set up macOS release tools
+        uses: ./.github/actions/setup-macos
+        with:
+          release-tools: "true"
 
       ############################
       # Install Certificate
@@ -27,8 +33,9 @@ jobs:
           MAC_CERT_B64: ${{ secrets.MAC_CERT_B64 }}
           MAC_CERT_PWD: ${{ secrets.MAC_CERT_PWD }}
           # PROVISION_PROFILE_B64: ${{ secrets.PROVISION_PROFILE_B64 }}
-          KEYCHAIN_TIMEOUT: 21600
+          KEYCHAIN_TIMEOUT: "21600"
         run: |
+          umask 077
           DEV_CERT_P12="$RUNNER_TEMP/dev_cert.p12"
           MAC_CERT_P12="$RUNNER_TEMP/mac_cert.p12"
           KEYCHAIN_DB="$RUNNER_TEMP/keychain.keychain-db"
@@ -40,30 +47,31 @@ jobs:
           security import "$DEV_CERT_P12" -P "$DEV_CERT_PWD" -A -t cert -f pkcs12 -k "$KEYCHAIN_DB"
           echo -n "$MAC_CERT_B64" | base64 --decode -o "$MAC_CERT_P12"
           security import "$MAC_CERT_P12" -P "$MAC_CERT_PWD" -A -t cert -f pkcs12 -k "$KEYCHAIN_DB"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PWD" "$KEYCHAIN_DB"
           security list-keychain -d user -s "$KEYCHAIN_DB"
       
       ############################
       # Build
       ############################
-      - name: Build CodeEdit
+      - name: Build C3.CodeEdit
         env:
           APPLE_TEAM_ID:  ${{ secrets.APPLE_TEAM_ID }}
-        run: xcodebuild -scheme CodeEdit -configuration Pre -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/CodeEdit.xcarchive" -skipPackagePluginValidation DEVELOPMENT_TEAM=$APPLE_TEAM_ID archive | xcpretty
+        run: xcodebuild -project C3.CodeEdit.xcodeproj -scheme C3.CodeEdit -configuration Pre -derivedDataPath "$RUNNER_TEMP/DerivedData" -archivePath "$RUNNER_TEMP/C3.CodeEdit.xcarchive" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" -skipPackagePluginValidation archive | xcbeautify --renderer github-actions --is-ci
       
       ############################
       # Sign
       ############################
-      - name: Sign CodeEdit
+      - name: Sign C3.CodeEdit
         env:
           CODESIGN_SIGN: ${{ secrets.CODESIGN_SIGN }}
         run: |
           REV=$(git rev-parse --short HEAD)
           echo "REV=$REV" >> $GITHUB_ENV
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix app.codeedit.CodeEdit. --force --timestamp "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/CodeEdit.app/Contents/Frameworks/CodeEditKit.framework"
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix app.codeedit.CodeEdit. --force --timestamp "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/CodeEdit.app/Contents/Frameworks/CodeLanguages_Container.framework"
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix app.codeedit.CodeEdit. --force --deep --timestamp "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/CodeEdit.app/Contents/Frameworks/Sparkle.framework"
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix app.codeedit.CodeEdit. --force --timestamp --entitlements "$RUNNER_TEMP/../CodeEdit/CodeEdit/OpenWithCodeEdit/OpenWithCodeEdit.entitlements" "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/CodeEdit.app/Contents/PlugIns/OpenWithCodeEdit.appex"
-          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix app.codeedit.CodeEdit. --force --timestamp "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/CodeEdit.app"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/Frameworks/CodeEditKit.framework"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/Frameworks/CodeLanguages_Container.framework"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --deep --timestamp "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/Frameworks/Sparkle.framework"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp --entitlements "$GITHUB_WORKSPACE/OpenWithC3CodeEdit/OpenWithC3CodeEdit.entitlements" "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app/Contents/PlugIns/OpenWithC3CodeEdit.appex"
+          codesign --sign "$CODESIGN_SIGN" -vvv --verbose --strict --options=runtime --prefix net.c0d3d.C3CodeEdit. --force --timestamp --entitlements "$GITHUB_WORKSPACE/C3.CodeEdit/C3.CodeEdit.entitlements" "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/C3.CodeEdit.app"
 
       ############################
       # DMG & Notarize
@@ -74,30 +82,23 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PWD: ${{ secrets.APPLE_ID_PWD }}
           APPLE_TEAM_ID:  ${{ secrets.APPLE_TEAM_ID }}
-          RUNNER_PW: ${{ secrets.RUNNER_PW }}
         run: |
           REV=$(git rev-parse --short HEAD)
           echo "REV=$REV" >> $GITHUB_ENV
-          security unlock-keychain -p "$RUNNER_PW"
-          xcrun notarytool store-credentials CodeEdit --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_ID_PWD"
-          cp "$RUNNER_TEMP/../CodeEdit/CodeEdit/Resources/dmgBackground.png" "$RUNNER_TEMP/.background.png"
-          epochdate=$(($(date +'%s * 1000 + %-N / 1000000')))
-          tcc_service_appleevents="replace into access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier_type,indirect_object_identifier,flags,last_modified) values (\"kTCCServiceAppleEvents\",\"/usr/sbin/sshd\",1,2,4,1,0,\"com.apple.finder\",0,$epochdate);"
-          echo $RUNNER_PW | sudo -S sqlite3 "/Users/administrator/Library/Application Support/com.apple.TCC/TCC.db" "$tcc_service_appleevents"
           create-dmg \
-            --volname "CodeEdit" \
-            --window-pos 200 120 \
-            --window-size 699 518 \
-            --background "$RUNNER_TEMP/.background.png" \
-            --icon-size 128 \
-            --icon "CodeEdit.app" 170 210 \
-            --hide-extension "CodeEdit.app" \
+            --skip-jenkins \
+            --volname "C3.CodeEdit" \
+            --volicon "$GITHUB_WORKSPACE/ProductIcons/C3.CodeEdit.icns" \
             --app-drop-link 530 210 \
             --codesign "$CODESIGN_SIGN" \
-            --notarize "CodeEdit" \
-            "$RUNNER_TEMP/CodeEdit.dmg" \
-            "$RUNNER_TEMP/CodeEdit.xcarchive/Products/Applications/"
-          echo $RUNNER_PW | sudo -S security lock-keychain
+            "$RUNNER_TEMP/C3.CodeEdit.dmg" \
+            "$RUNNER_TEMP/C3.CodeEdit.xcarchive/Products/Applications/"
+          xcrun notarytool submit "$RUNNER_TEMP/C3.CodeEdit.dmg" \
+            --apple-id "$APPLE_ID" \
+            --team-id "$APPLE_TEAM_ID" \
+            --password "$APPLE_ID_PWD" \
+            --wait
+          xcrun stapler staple "$RUNNER_TEMP/C3.CodeEdit.dmg"
           
       ############################
       # Get Version and Build number
@@ -115,8 +116,8 @@ jobs:
       - name: Upload dSYMs Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: "CodeEdit-${{ env.APP_BUILD }}-dSYMs"
-          path: "${{ RUNNER.TEMP }}/CodeEdit.xcarchive/dSYMs"
+          name: "C3.CodeEdit-${{ env.APP_BUILD }}-dSYMs"
+          path: "${{ runner.temp }}/C3.CodeEdit.xcarchive/dSYMs"
           if-no-files-found: error
           # overwrite files for the same build number
           overwrite: true
@@ -131,27 +132,28 @@ jobs:
           # SPARKLE_KEY: Sparkle EdDSA key exported from `generate_keys -x` as plain text
           # SPARKLE_CHANNEL: Seperate dev builds from default channel, to be specified in [SPUUpdaterDelegate allowedChannelsForUpdater:]
           # SPARKLE_DL_PREFIX: Prefix for the URL from where updates will be downloaded
-          # SPARKLE_LINK: CodeEdit Website
-          #   https://github.com/CodeEditApp/CodeEdit/releases/download/0.0.1-alpha.11/CodeEdit-9113dc5.dmg
+          # SPARKLE_LINK: C3.CodeEdit Website
+          #   https://github.com/${{ github.repository }}/releases/download/0.0.1-alpha.11/C3.CodeEdit-9113dc5.dmg
           # RELEASE_NOTES_PREFIX: The URL to prefix before an update link:
-          #   https://codeedit.app/whats-new/raw/{v0.1.0} -- data in {} is inserted by sparkle
-          # RELEASE_NOTES_URL: The URL of the entire release notes page: https://codeedit.app/whats-new
+          #   https://github.com/${{ github.repository }}/releases/tag/{v0.1.0} -- data in {} is inserted by sparkle
+          # RELEASE_NOTES_URL: The fork release listing on GitHub.
           SPARKLE_KEY: ${{ secrets.SPARKLE_KEY }}
           SPARKLE_CHANNEL: dev
-          SPARKLE_DL_PREFIX: "https://github.com/CodeEditApp/CodeEdit/releases/download"
-          SPARKLE_LINK: "https://github.com/CodeEditApp/CodeEdit"
+          SPARKLE_DL_PREFIX: "https://github.com/${{ github.repository }}/releases/download"
+          SPARKLE_LINK: "https://github.com/${{ github.repository }}"
           APP_VERSION: ${{ env.APP_VERSION }}
           APP_BUILD: ${{ env.APP_BUILD }}
-          RELEASE_NOTES_URL: "https://codeedit.app/whats-new/"
-          RELEASE_NOTES_PREFIX: "https://codeedit.app/sparkle/"
+          RELEASE_NOTES_URL: "https://github.com/${{ github.repository }}/releases"
+          RELEASE_NOTES_PREFIX: "https://github.com/${{ github.repository }}/releases/tag/"
         run: |
+          umask 077
           SPARKLE_BIN="$RUNNER_TEMP/DerivedData/SourcePackages/artifacts/sparkle/Sparkle/bin"
           SPARKLE_ARCHIVE="$RUNNER_TEMP/Sparkle_Archive"
-          echo -n "$SPARKLE_KEY" | tee "$RUNNER_TEMP/sparkle_key"
+          printf '%s' "$SPARKLE_KEY" > "$RUNNER_TEMP/sparkle_key"
           mkdir "$SPARKLE_ARCHIVE"
-          cp "$RUNNER_TEMP/CodeEdit.dmg" "$SPARKLE_ARCHIVE"
-          SPARKLE_SIG=$("$SPARKLE_BIN/sign_update" --ed-key-file "$RUNNER_TEMP/sparkle_key" "$SPARKLE_ARCHIVE/CodeEdit.dmg" | cut -d\" -f2)
-          echo "<!DOCTYPE>" > "$SPARKLE_ARCHIVE/CodeEdit.html" # Need a blank html doc with the DOCTYPE tag to trick sparkle into loading our remote release notes.
+          cp "$RUNNER_TEMP/C3.CodeEdit.dmg" "$SPARKLE_ARCHIVE"
+          SPARKLE_SIG=$("$SPARKLE_BIN/sign_update" --ed-key-file "$RUNNER_TEMP/sparkle_key" "$SPARKLE_ARCHIVE/C3.CodeEdit.dmg" | cut -d\" -f2)
+          echo "<!DOCTYPE>" > "$SPARKLE_ARCHIVE/C3.CodeEdit.html" # Need a blank html doc with the DOCTYPE tag to trick sparkle into loading our remote release notes.
           "$SPARKLE_BIN/generate_appcast" --ed-key-file "$RUNNER_TEMP/sparkle_key" --download-url-prefix "${{ env.SPARKLE_DL_PREFIX }}/v${{ env.APP_VERSION }}/" --link "$SPARKLE_LINK" --channel "$SPARKLE_CHANNEL" --maximum-deltas 0 "$SPARKLE_ARCHIVE" --release-notes-url-prefix "${{ env.RELEASE_NOTES_PREFIX }}v${{ env.APP_VERSION }}/" --full-release-notes-url "$RELEASE_NOTES_URL"
 
       ############################
@@ -165,8 +167,8 @@ jobs:
         with:
           title: "v${{ env.APP_VERSION }}"
           files: |
-            ${{ RUNNER.TEMP }}/Sparkle_Archive/CodeEdit.dmg
-            ${{ RUNNER.TEMP }}/Sparkle_Archive/appcast.xml
+            ${{ runner.temp }}/Sparkle_Archive/C3.CodeEdit.dmg
+            ${{ runner.temp }}/Sparkle_Archive/appcast.xml
           automatic_release_tag: "v${{ env.APP_VERSION }}"
           prerelease: false
           repo_token: "${{ secrets.GITHUB_TOKEN }}"
@@ -175,8 +177,10 @@ jobs:
       ############################
       # Cleanup Secrets
       ############################
-      - name: Clean up keychain and provisioning profile
+      - name: Clean up temporary signing files
         if: ${{ always() }}
         run: |
-          security delete-keychain "$RUNNER_TEMP/keychain.keychain-db"
-          rm -rf "~/Library/MobileDevice/Provisioning Profiles"
+          if [[ -f "$RUNNER_TEMP/keychain.keychain-db" ]]; then
+            security delete-keychain "$RUNNER_TEMP/keychain.keychain-db"
+          fi
+          rm -f "$RUNNER_TEMP/dev_cert.p12" "$RUNNER_TEMP/mac_cert.p12" "$RUNNER_TEMP/sparkle_key"
